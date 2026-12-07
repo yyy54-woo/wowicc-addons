@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 核心（必裝）
+## Notes: Plus 系列插件共用的核心：外觀、小地圖按鈕、模組開關、設定存檔。每個 Plus 插件都要先裝這個。
+## Author: SeqCast
+## Version: 2.0
+## SavedVariables: DUIPlusDB
+## OptionalDeps: DragonUI
+
+Core.lua

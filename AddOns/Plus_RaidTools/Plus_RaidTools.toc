@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 團隊助手
+## Notes: 就位確認、開怪倒數、BUFF 檢查、主副天賦、團隊冷卻監控、拍賣 roll、團隊標記。/rtool
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+## OptionalDeps: DBM-Core
+
+RaidTools.lua

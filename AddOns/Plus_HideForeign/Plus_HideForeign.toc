@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 隱藏不同陣營發言
+## Notes: 對方陣營用他們的語言說話、大喊時（一串亂碼）不顯示；聊天框和即時通都會擋。/hidelang
+## Author: SeqCast
+## Version: 1.0
+## Dependencies: Plus_Core
+
+HideForeign.lua

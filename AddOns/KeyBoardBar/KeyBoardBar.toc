@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: KeyBoardBar |cff66ccff鍵盤快捷列|r
+## Notes: 鍵盤樣式的快捷列：顯示遊戲內所有按鍵綁定（技能、背包、人物、SeqCast 序列），點擊施放、右鍵或拖曳即可修改按鍵
+## Author: SeqCast
+## Version: 1.0
+## SavedVariables: KeyBoardBarDB
+## OptionalDeps: SeqCast, DragonUI
+
+Shared.lua
+KeyBoardBar.lua

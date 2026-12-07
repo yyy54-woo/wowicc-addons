@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 介面換膚（實驗）
+## Notes: 把遊戲內建視窗換成深色平面外觀（實驗功能，預設關閉）。
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+
+Skin.lua

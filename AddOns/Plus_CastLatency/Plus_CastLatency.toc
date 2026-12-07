@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 施法延遲
+## Notes: 自己施法條尾端顯示網路延遲的紅區（走進紅區就能按下一個技能）、引導法術每一跳的位置；任何施法條都能用（遊戲原本的、DragonUI、ElvUI、Quartz…）。/clat
+## Author: SeqCast
+## Version: 1.0
+## Dependencies: Plus_Core
+## OptionalDeps: DragonUI
+
+CastLatency.lua

@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 裝備清單／GearScore
+## Notes: 人物與觀察視窗旁邊顯示整排裝備、裝等、附魔、GearScore；物品提示顯示物品等級、附魔、掉落來源。
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+## OptionalDeps: AtlasLoot, AtlasLoot_WrathoftheLichKing, Atlas
+
+Gear.lua

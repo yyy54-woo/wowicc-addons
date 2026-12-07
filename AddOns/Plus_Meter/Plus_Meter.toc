@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 戰鬥紀錄
+## Notes: 類似 Details! 的戰鬥紀錄：傷害、治療、承受、技能明細，可封存、可送到 SeqCast。
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+## SavedVariables: DUIPlusMeterLog
+## OptionalDeps: SeqCast, DBM-Core
+
+Meter.lua

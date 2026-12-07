@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 常用語組合
+## Notes: 點中文按鈕（我想徵／副本／英雄／職業天賦／位置／裝綁／特定物品／裝分…）組出英文的徵人、交易句子，選頻道送出或貼到聊天框。/phrase
+## Author: SeqCast
+## Version: 1.0
+## Dependencies: Plus_Core
+
+Phrase.lua

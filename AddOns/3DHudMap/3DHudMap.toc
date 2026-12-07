@@ -1,0 +1,40 @@
+## Interface: 30300
+## Title: 3DHudMap |cff66ccff3D 地板雷達|r
+## Notes: 以 HudMap 為基礎的獨立插件：3D 斜視地板、FF14 風格的範圍預警與點名動畫（冰冠城塞）
+## Author: Antiarc（原作）／SeqCast 改作
+## OptionalDeps: Ace3, TomTom, QuestHelper, GatherMate
+## SavedVariables: HudMap3DDB, HudMap3DDebug
+
+embeds.xml
+
+# Localization
+localization\enUS.lua
+localization\frFR.lua
+localization\deDE.lua
+localization\esES.lua
+localization\esMX.lua
+localization\koKR.lua
+localization\ruRU.lua
+localization\zhCN.lua
+localization\zhTW.lua
+
+# Core
+3DHudMap.lua
+
+# Modules
+# Load these in the order that they should show up in the options menu.
+modules\encounters.lua
+modules\battlegrounds.lua
+modules\playerDot.lua
+modules\party.lua
+modules\ranges.lua
+modules\aoeHealing.lua
+modules\totems.lua
+modules\ping.lua
+modules\compass.lua
+
+## Encounters modules
+modules\zones\icecrown.lua
+modules\zones\tourney.lua
+modules\zones\ulduar.lua
+modules\zones\sanctum.lua

@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 浮動地圖
+## Notes: 世界地圖變成可移動縮放的浮動視窗（不全螢幕），顯示玩家／游標座標；小地圖也顯示座標。/dmap
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+
+WorldMap.lua

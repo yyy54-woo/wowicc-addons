@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 整合背包
+## Notes: 所有背包合成一個視窗（銀行也是），可以搜尋物品、顯示裝等與裝綁。
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+## OptionalDeps: DragonUI
+
+Bags.lua

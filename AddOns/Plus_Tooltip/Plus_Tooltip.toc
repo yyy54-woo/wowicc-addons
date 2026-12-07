@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 滑鼠提示
+## Notes: 滑鼠提示加強：職業色外框／名字、目標的目標、血條，指到玩家顯示天賦、GearScore、平均裝等、公會階級。/ptip
+## Author: SeqCast
+## Version: 1.0
+## Dependencies: Plus_Core
+
+Tooltip.lua

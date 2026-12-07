@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 聊天快捷
+## Notes: 聊天框上方一排圓形按鈕（說、隊、團、公、私、喊…）點一下切頻道；還有表情面板（團隊標記、顏文字、動作）。
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+
+ChatBar.lua

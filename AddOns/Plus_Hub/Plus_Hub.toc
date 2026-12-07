@@ -1,0 +1,10 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 插件總覽
+## Notes: 所有自製插件放在一個視窗管理：啟用、小地圖按鈕、打開設定；分類、搜尋、翻頁。/plus
+## Author: SeqCast
+## Version: 1.0
+## Dependencies: Plus_Core
+## SavedVariables: PlusHubDB
+## OptionalDeps: DragonUI, SeqCast, KeyBoardBar, LootTradeLog, ElvUI_NamePlates, Parrot, MYGear, 3DHudMap, PallyPower, Postal, Auctionator, MinimapButtonBar, DBM-Core
+
+Hub.lua

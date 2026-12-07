@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 戰鬥紀錄封存
+## Notes: 戰鬥紀錄的封存（所有帳號封存的戰鬥）。平常不載入，在戰鬥紀錄按「封存」時才讀取。內容由 SeqCastSync 產生。
+## Author: SeqCast
+## Version: 2.0
+## LoadOnDemand: 1
+## Dependencies: Plus_Meter
+
+Archive.lua

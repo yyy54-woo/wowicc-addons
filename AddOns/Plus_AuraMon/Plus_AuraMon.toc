@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r BUFF 監控
+## Notes: 自己頭像上方顯示觸發 buff（層數、秒數、內部冷卻）和自己身上的 debuff；目標頭像上方顯示目標的 debuff 和 buff。/dpa
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+## OptionalDeps: DBM-Core
+
+AuraMon.lua

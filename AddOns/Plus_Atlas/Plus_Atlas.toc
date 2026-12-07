@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 副本圖鑑
+## Notes: 副本地圖、首領位置、各首領掉落（需要 Atlas 和 AtlasLoot 的資料）。/duiatlas
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+## OptionalDeps: Atlas, AtlasLoot, AtlasLoot_WrathoftheLichKing
+
+Atlas.lua

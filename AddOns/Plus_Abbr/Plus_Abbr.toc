@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 縮寫翻譯
+## Notes: 把聊天裡的英文縮寫和常見用語（ICC25HC、WTS、LFM、MS/OS…）換成中文，[原] 可以看原文。/dabbr
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+
+Abbr.lua

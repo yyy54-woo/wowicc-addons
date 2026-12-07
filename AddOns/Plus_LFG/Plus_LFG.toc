@@ -1,0 +1,8 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 隨機副本狀態
+## Notes: 常駐顯示隨機副本（RDF）排隊情況：缺幾個坦補輸出、等了多久；傳送進出副本、離開佇列。
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+
+LFG.lua

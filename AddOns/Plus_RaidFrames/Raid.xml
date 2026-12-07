@@ -1,0 +1,9 @@
+<Ui xmlns="http://www.blizzard.com/wow/ui/">
+	<!-- 團隊框架的每一格（安全按鈕：戰鬥中也能點選、右鍵驅散） -->
+	<Button name="DUIPlusRaidUnitTemplate" inherits="SecureUnitButtonTemplate" virtual="true">
+		<Size x="76" y="42"/>
+		<Scripts>
+			<OnLoad>DUIPlusRaid_OnLoad(self)</OnLoad>
+		</Scripts>
+	</Button>
+</Ui>

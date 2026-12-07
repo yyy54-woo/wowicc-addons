@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: |cff1784d1Plus|r 團本 CD
+## Notes: 所有角色（含其他帳號）的團隊副本／英雄地城進度和重置時間。/dcd
+## Author: SeqCast
+## Version: 2.0
+## Dependencies: Plus_Core
+
+Shared.lua
+Lockout.lua

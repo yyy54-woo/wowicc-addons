@@ -1,0 +1,9 @@
+## Interface: 30300
+## Title: LootTradeLog
+## Title-zhTW: |cff66ccff拾取交易紀錄|r
+## Notes: Group loot (rolls / master loot) log and trade log.
+## Notes-zhTW: 記錄隊伍／團隊裡需要擲骰或分配的物品（誰拿到、大家擲多少、哪隻怪掉的）以及交易紀錄。指令 /lt
+## Author: SeqCast
+## Version: 1.0
+## SavedVariables: LootTradeLogDB
+LootTradeLog.lua

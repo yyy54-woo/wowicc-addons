@@ -1,0 +1,20 @@
+<Bindings>
+	<Binding name="TOGGLE_HUDMAP3D" header="HUDMAP3D">
+		HudMap3D:Toggle()
+	</Binding>
+	<Binding name="HUDMAP3D_ZOOMIN">
+		HudMap3D:SetZoom(nil, -5)
+	</Binding>
+	<Binding name="HUDMAP3D_ZOOMOUT">
+		HudMap3D:SetZoom(nil, 5)
+	</Binding>
+	<Binding name="HUDMAP3D_TILTUP">
+		HudMap3D:AdjustTilt(5)
+	</Binding>
+	<Binding name="HUDMAP3D_TILTDOWN">
+		HudMap3D:AdjustTilt(-5)
+	</Binding>
+	<Binding name="HUDMAP3D_TILTTOGGLE">
+		HudMap3D:ToggleTilt()
+	</Binding>
+</Bindings>
