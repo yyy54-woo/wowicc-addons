@@ -1,0 +1,17 @@
+## Interface: 30300
+## Title: SeqCast
+## Title-zhTW: SeqCast 序列施法 + 怪物技能警示
+## Notes: GSE-style macro sequences and enemy cast alerts for 3.3.5a
+## Notes-zhTW: 類似 GSE 的巨集序列，並能偵測怪物施放技能、提示打斷
+## Author: SeqCast
+## Version: 1.0
+## SavedVariables: SeqCastDB
+## OptionalDeps: DBM-Core, DragonUI
+
+Shared.lua
+Core.lua
+Templates.lua
+Alerts.lua
+DBM.lua
+Keys.lua
+Editor.lua
