@@ -31,7 +31,6 @@ local LIST = {
     { cat = "團隊", addon = "Plus_Lockout", key = "lockout", title = "團本 CD", icon = "Interface\\Icons\\Spell_Holy_BorrowedTime" },
     { cat = "團隊", addon = "Plus_LFG", key = "lfg", title = "隨機副本狀態", icon = "Interface\\Icons\\INV_Misc_GroupNeedMore" },
     -- 聊天
-    { cat = "聊天", addon = "Plus_Messenger", key = "chat", title = "即時通", icon = "Interface\\Icons\\INV_Misc_Note_02" },
     { cat = "聊天", addon = "Plus_ChatBar", key = "chatbar", title = "聊天快捷", icon = "Interface\\Icons\\Ability_Warrior_BattleShout" },
     { cat = "聊天", addon = "Plus_Abbr", key = "abbr", title = "縮寫翻譯", icon = "Interface\\Icons\\INV_Misc_Book_11" },
     { cat = "聊天", addon = "Plus_HideForeign", key = "foreign", title = "隱藏不同陣營發言", icon = "Interface\\Icons\\Spell_Holy_Silence" },

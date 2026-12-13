@@ -83,23 +83,6 @@ local function IsMember(name)
 	return name and name ~= "" and (UnitInRaid(name) or UnitInParty(name) or UnitIsUnit(name, "player"))
 end
 
--- 找某一隻怪（用 GUID）現在的目標：看自己的目標／專注／滑鼠指向，再看每個團員的目標
-local function TargetOfGUID(guid)
-	if not guid then return end
-	for _, u in ipairs({ "target", "focus", "mouseover" }) do
-		if UnitGUID(u) == guid then
-			local n = UnitName(u .. "target")
-			if IsMember(n) then return n end
-		end
-	end
-	for index, unit in encounters.group() do
-		if UnitGUID(unit .. "target") == guid then
-			local n = UnitName(unit .. "targettarget")
-			if IsMember(n) then return n end
-		end
-	end
-end
-
 -- 跟 DBM 一樣找首領技能目標：每 interval 秒看一次，最多 tries 次；換到「不是施法當下那個人」就是目標
 local function ScanMobTarget(mobID, callback, tries, interval)
 	local initial = encounters:GetMobTarget(mobID)
@@ -376,50 +359,13 @@ local rotface = {
 	startEncounterIDs = 36627,
 	endEncounterIDs = 36627,
 	options = {
-		splash = L["Splash Zones"],
 		infection = L["Infection Arrow"],
 		vile = SN[72272],
 	},
 	defaults = {
-		splashColor = {r = 0, g = 1, b = 0, a = 0.5},
 		infectionColor = {r = 0, g = 1, b = 0, a = 0.8},
 		vileColor = {r = 1, g = 0.5, b = 0, a = 0.8}
 	},
-	-- 防止重複觸發（感謝原作者的修正）
-	lastSplash = 0,
-	-- 大軟泥爆炸（施法 4 秒）：軟泥會飛到「爆炸當下每個人站的位置」
-	--   施法中：每個人腳下一個跟著走、慢慢填滿的預警圈（提醒散開，圈內有別人會變紅）
-	--   爆炸那一刻：在每個人當時的位置留下落點圈 6 秒
-	showSplashes = function(self)
-		local r, g, b = self:Option("splashColor")
-		for index, unit in encounters.group() do
-			local n = UnitName(unit)
-			if n and not UnitIsDead(unit) then
-				register(HudMap3D:PlaceRangeMarkerOnPartyMember("fatring", n, 6, 4, r, g, b, 0.8):Appear():RegisterForAlerts())
-				register(HudMap3D:PlaceRangeMarkerOnPartyMember("glow", n, 6, 4, r, g, b, 0.4):Charge(4))
-			end
-		end
-		encounters:Delay(function()
-			for index, unit in encounters.group() do
-				if not UnitIsDead(unit) then
-					local x, y = HudMap3D:GetUnitPosition(unit, true)
-					if x and not (x == 0 and y == 0) then
-						register(HudMap3D:PlaceRangeMarker("fatring", x, y, 6, 6, r, g, b, 0.9):Appear():Pulse(1.12, 0.3):RegisterForAlerts():SetLabel(SN[69839]))
-						register(HudMap3D:PlaceRangeMarker("glow", x, y, 6, 6, r, g, b, 0.35))
-					end
-				end
-			end
-		end, 4)
-	end,
-
-	SPELL_CAST_START = function(self, spellID, sourceName, destName, sourceGUID, destGUID)
-		-- 大軟泥爆炸
-		if spellID == 69839 and self:Option("splashEnabled") and self.lastSplash < GetTime() - 5 then
-			self.lastSplash = GetTime()
-			self:showSplashes()
-		end
-	end,
-
 	SPELL_AURA_APPLIED = function(self, spellID, sourceName, destName, sourceGUID, destGUID)
 		-- 邪惡毒氣
 		if (spellID == 72272 or spellID == 72273) and self:Option("vileEnabled") then
@@ -462,8 +408,6 @@ local putricide = {
 	startEncounterIDs = { 37562, 36678, 37697},
 	endEncounterIDs = 36678,
 	options = {
-		goo = SN[72295],
-		allGooSpots = L["All Malleable Goo Positions"],
 		plague = SN[72855],
 		oozeVariable = SN[74118],
 		gasVariable = SN[74119],
@@ -471,9 +415,6 @@ local putricide = {
 		bloat = SN[70672],
 	},
 	defaults = {
-		gooColor = {r = 0, g = 1, b = 0, a = 0.8},
-		allGooSpotsColor = {r = 1, g = 1, b = 0, a = 0.25},
-
 		plagueColor = {r = 1, g = 0.5, b = 0, a = 0.8},
 		oozeVariableColor = {r = 0, g = 1, b = 0, a = 0.35},
 		gasVariableColor = {r = 1, g = 0.5, b = 0, a = 0.35},
@@ -482,36 +423,7 @@ local putricide = {
 	},
 
 	markers = {},
-	-- 延展黏液：這個伺服器丟黏液時王不會轉向目標（DBM 也拿掉了目標掃描），看不出丟給誰
-	--   所以：除了坦（王的目標）以外，每個人腳下一個 7 碼、2.5 秒填滿的預警圈（提醒散開，圈內有別人會變紅）
-	gooTargetFunc = function(self)
-		local r, g, b = self:Option("gooColor")
-		local tank = encounters:GetMobTarget(36678)
-		for index, unit in encounters.group() do
-			local n = UnitName(unit)
-			if n and not UnitIsDead(unit) and n ~= tank then
-				register(HudMap3D:PlaceRangeMarkerOnPartyMember("fatring", n, 7, 3, r, g, b, 0.85):Appear():RegisterForAlerts())
-				register(HudMap3D:PlaceRangeMarkerOnPartyMember("glow", n, 7, 3, r, g, b, 0.4):Charge(2.5))
-			end
-		end
-	end,
-	SPELL_CAST_SUCCESS = function(self, spellID, sourceName, destName, sourceGUID, destGUID)
-		if (spellID == 72295 or spellID == 74280 or spellID == 72615 or spellID == 74281) then
-			if self:Option("gooEnabled") then
-				self.invoker = self.invoker or function() self:gooTargetFunc() end
-				encounters:Delay(self.invoker, 0.1)
-			end
-			if self:Option("allGooSpotsEnabled") and encounters:GetDungeonSize() == 25 then
-				for index, unit in encounters.group() do
-					if not UnitIsDead(unit) then
-						local x, y = HudMap3D:GetUnitPosition(unit, true)
-						local r, g, b, a = self:Option("allGooSpotsColor")
-						register(HudMap3D:PlaceRangeMarker("rune1", x, y, 7, 7, r, g, b, a):RegisterForAlerts():Appear())
-					end
-				end
-			end
-		end
-	end,
+	-- 延展黏液落點改由 patch-zhTW-9.MPQ 的紫色符文圈顯示（插件猜不到丟給誰，不再畫預測圈）
 	SPELL_AURA_APPLIED = function(self, spellID, sourceName, destName, sourceGUID, destGUID)
 		-- 綠色軟泥黏著：軟泥衝向這個人，大家要「疊在他身邊」分攤傷害 → 綠色集合圈
 		if (spellID == 70447 or spellID == 72836 or spellID == 72837 or spellID == 72838) and self:Option("adhesiveEnabled") then
@@ -836,6 +748,7 @@ do
 		step()
 	end
 
+	local DEFILE_R = 10 -- 污染起始半徑（碼）；伺服器腳本是 10 碼 × 污染目前大小，之後會變大
 	local PLAGUE = { [70337] = true, [73912] = true, [73913] = true, [73914] = true,
 		[70338] = true, [73785] = true, [73786] = true, [73787] = true }
 	local function IsMember(name)
@@ -885,13 +798,34 @@ do
 		plagues = {},
 		lastDefile = 0,
 		lastTrap = 0,
-		-- 污染：2 秒施法，落在目標「當時的位置」（固定在地上，之後會變大，持續 30 秒）
+		-- 污染：2 秒施法。施法「結束那一刻」目標站哪就落在哪（不是開始讀條的位置）
+		--   點名瞬間：紫圈跟著被點的人 2 秒；施放完：在他當時的位置留地上的紫圈 30 秒
+		--   （污染每碰到人就會變大，地上的圈只標起始大小）
+		StartDefile = function(self)
+			if not self:Option("defileEnabled") or GetTime() - self.lastDefile < 3 then return end
+			self.lastDefile = GetTime()
+			ScanBossTarget(36597, function(t) self:Defile(t) end, 15)
+		end,
 		Defile = function(self, target)
-			local x, y = HudMap3D:GetUnitPosition(target)
+			if not IsMember(target) then return end
+			local r, g, b = self:Option("defileColor")
+			FreeTagged(self, self.defileMark)
+			self.defileMark = Tag(self, Marked(target, DEFILE_R, 2.5, r, g, b, SN[72754]))
+			self.defileTarget = target
+			local cast = self.lastDefile
+			-- 保險：沒收到施放成功事件，就在讀條 2 秒後落地
+			encounters:Delay(function() if self.lastDefile == cast then self:DefileLand() end end, math.max(0.1, cast + 2 - GetTime()))
+		end,
+		DefileLand = function(self)
+			local t = self.defileTarget
+			if not t then return end
+			self.defileTarget = nil
+			FreeTagged(self, self.defileMark)
+			self.defileMark = nil
+			local x, y = HudMap3D:GetUnitPosition(t)
 			if not x or (x == 0 and y == 0) then return end
 			local r, g, b = self:Option("defileColor")
-			Telegraph({ x, y }, 6, 2, r, g, b, SN[72754] .. "：" .. target, 3)
-			Marked(target, 4, 2, r, g, b, SN[72754])
+			GroundZone(x, y, DEFILE_R, 30, r, g, b, SN[72754])
 		end,
 		-- 暗影陷阱（英雄）：放在目標腳下，踩到會被彈飛
 		Trap = function(self, target)
@@ -901,9 +835,8 @@ do
 			Telegraph({ x, y }, 5, 0.5, r, g, b, SN[73539] .. "：" .. target, 10)
 		end,
 		SPELL_CAST_START = function(self, spellID, sourceName, destName, sourceGUID, destGUID)
-			if spellID == 72762 and self:Option("defileEnabled") and GetTime() - self.lastDefile > 3 then
-				self.lastDefile = GetTime()
-				ScanBossTarget(36597, function(t) self:Defile(t) end, 15)
+			if spellID == 72762 then
+				self:StartDefile()
 			elseif spellID == 73539 and self:Option("shadowTrapEnabled") and GetTime() - self.lastTrap > 3 then
 				self.lastTrap = GetTime()
 				ScanBossTarget(36597, function(t) self:Trap(t) end, 10)
@@ -921,7 +854,9 @@ do
 			self.plagues[destName] = Tag(self, Marked(destName, 3, 5, r, g, b, SN[70337]))
 		end,
 		SPELL_CAST_SUCCESS = function(self, spellID, sourceName, destName, sourceGUID, destGUID)
-			if PLAGUE[spellID] then
+			if spellID == 72762 then
+				self:DefileLand()
+			elseif PLAGUE[spellID] then
 				self:Plague(destName)
 			-- 收割靈魂：被抓進霜之哀傷（6 秒後）
 			elseif (spellID == 68980 or spellID == 74325 or spellID == 74326 or spellID == 74327) and self:Option("harvestEnabled") and IsMember(destName) then
@@ -952,6 +887,16 @@ do
 			end
 		end
 	}
+	-- 跟 DBM 一樣也聽巫妖王的施法條（DBM 在這個伺服器改用這個抓污染）；跟戰鬥記錄重複的會被 3 秒防重複擋掉
+	local castFrame = CreateFrame("Frame")
+	for _, ev in ipairs({ "UNIT_SPELLCAST_START", "UNIT_SPELLCAST_SUCCEEDED" }) do castFrame:RegisterEvent(ev) end
+	castFrame:SetScript("OnEvent", function(_, event, unit, spellName)
+		if not (lichking.activeUntil and GetTime() < lichking.activeUntil and lichking.Option) then return end
+		if spellName ~= SN[72762] then return end
+		local g = UnitGUID(unit)
+		if not g or encounters.GuidToMobID[g] ~= 36597 then return end
+		if event == "UNIT_SPELLCAST_START" then lichking:StartDefile() else lichking:DefileLand() end
+	end)
 	-- 巫妖王戰鬥中：每 0.3 秒掃一次冰霜之球的目標
 	local sphereFrame, acc = CreateFrame("Frame"), 0
 	sphereFrame:SetScript("OnUpdate", function(self, el)
@@ -1008,43 +953,4 @@ local valithria = {
 	SPELL_MISSED = function(self, ...) return self.SPELL_DAMAGE(self, ...) end,
 }
 
-------------------------------------------------------------
--- 砲艇戰：對方迫擊砲士兵（部落打聯盟船）／火箭兵（聯盟打部落船）的「火箭砲」
---   戰鬥記錄不會告訴你火箭打哪裡（DBM 也沒有）
---   做法：施放時看這隻迫擊砲士兵在「瞄準誰」（團員的目標、你的目標／專注／滑鼠指向）
---   → 在那個人腳下畫 6 碼、3 秒填滿的落點預警。建議把迫擊砲士兵設成專注，就一定抓得到
-------------------------------------------------------------
-local gunship = {
-	name = SN[69679] and "砲艇戰" or "Gunship",
-	-- 破天者號迫擊砲士兵、寇爾克隆火箭兵、穆拉丁、薩魯法爾
-	startEncounterIDs = { 36978, 36982, 36948, 36939 },
-	options = {
-		rocket = SN[69679],
-	},
-	defaults = {
-		rocketColor = {r = 1, g = 0.45, b = 0.05, a = 0.85},
-	},
-	lastRocket = {},
-	Rocket = function(self, target)
-		local x, y = HudMap3D:GetUnitPosition(target)
-		if not x or (x == 0 and y == 0) then return end
-		if self.lastRocket[target] and GetTime() - self.lastRocket[target] < 1.5 then return end
-		self.lastRocket[target] = GetTime()
-		local r, g, b = self:Option("rocketColor")
-		Telegraph({ x, y }, 6, 3, r, g, b, SN[69679] .. "：" .. target, 0.5)
-	end,
-	SPELL_CAST_START = function(self, spellID, sourceName, destName, sourceGUID, destGUID, spellName)
-		if not self:Option("rocketEnabled") then return end
-		if spellID ~= 69679 and spellName ~= SN[69679] then return end
-		if IsMember(destName) then return self:Rocket(destName) end
-		-- 沒有目標資訊：0～0.6 秒內多看幾次這隻怪在瞄準誰
-		for _, d in ipairs({ 0, 0.1, 0.25, 0.4, 0.6 }) do
-			encounters:Delay(function()
-				local t = TargetOfGUID(sourceGUID)
-				if t then self:Rocket(t) end
-			end, d)
-		end
-	end,
-}
-
-encounters:RegisterModule(L["Icecrown Citadel"], marrowgar, deathwhisper, gunship, saurfang, festergut, rotface, putricide, princes, bloodqueen, valithria, sindragosa, lichking)
+encounters:RegisterModule(L["Icecrown Citadel"], marrowgar, deathwhisper, saurfang, festergut, rotface, putricide, princes, bloodqueen, valithria, sindragosa, lichking)

@@ -11,7 +11,7 @@ local T = P.T
 
 local M = P.RegisterModule("meter", "戰鬥紀錄",
     "像 Details!：即時傷害／DPS／治療，技能佔比、輪循紀錄，可依怪物篩選，可輸出給 /sc。", {
-        defaults = { maxBoss = 50, maxTrash = 5, maxRot = 600, follow = true },
+        defaults = { maxBoss = 50, maxTrash = 5, maxRot = 600, follow = true, bossOnly = false },
     })
 
 local band = bit.band
@@ -233,29 +233,48 @@ local function NewSeg(bossName)
 end
 
 -- 沒有 DBM（或 DBM 沒有這隻首領的模組）時：看到首領單位（boss1～4）或骷髏等級的怪就算首領戰
-local function DetectBoss()
-    if not cur or cur.boss or cur.overall then return end
+local BOSS_UNITS = { "target", "focus", "targettarget" }
+local function BossNow()
     for i = 1, 4 do
         local u = "boss" .. i
         if UnitExists(u) and not UnitIsDead(u) then
             local n = UnitName(u)
-            if n then cur.name, cur.boss = n, n return end
+            if n then return n end
         end
     end
-    for _, u in ipairs({ "target", "focus", "targettarget" }) do
+    for _, u in ipairs(BOSS_UNITS) do
         if UnitExists(u) and UnitClassification(u) == "worldboss" and UnitCanAttack("player", u) and UnitAffectingCombat(u) then
             local n = UnitName(u)
-            if n then cur.name, cur.boss = n, n return end
+            if n then return n end
         end
     end
+end
+local function DetectBoss()
+    if not cur or cur.boss or cur.overall then return end
+    local n = BossNow()
+    if n then cur.name, cur.boss = n, n end
+end
+-- 「只記首領戰」：小怪戰不開新的一段，看到首領才開始記
+local function StartSeg()
+    if not M.db.bossOnly then NewSeg() return end
+    local n = BossNow()
+    if n then NewSeg(n) end
 end
 
 local function EndSeg(result)
     if not cur then return end
     cur.live = false
     cur.dur = GetTime() - cur.t0
-    if overall and cur ~= overall then overall.dur = (overall.dur or 0) + cur.dur end
     if result then cur.result = result end
+    if not cur.boss and M.db.bossOnly then
+        -- 只記首領戰：這段最後沒認出首領，整段丟掉（整場副本也不算這一場）
+        for i, s in ipairs(segs) do if s == cur then table.remove(segs, i) break end end
+        if overall and cur ~= overall then overall.fights = math.max(0, (overall.fights or 1) - 1) end
+        cur = nil
+        M:Refresh()
+        return
+    end
+    if overall and cur ~= overall then overall.dur = (overall.dur or 0) + cur.dur end
     if not cur.boss then
         local best, bv = nil, 0
         for mob, v in pairs(cur.mobs) do if v > bv then best, bv = mob, v end end
@@ -407,7 +426,7 @@ local function OnCLEU_Seg(timestamp, sub, sGUID, sName, sFlags, dGUID, dName, dF
     if isDmg then
         -- 隊伍打敵人、或敵人打隊伍時開始一段戰鬥
         if (src and not dstIsGroup) or (dstPlayer and not (sFlags and band(sFlags, GROUP) ~= 0)) then
-            if not cur then NewSeg() end
+            if not cur then StartSeg() end
         end
         if not cur then return end
         local id, spell, amount, crit
@@ -610,6 +629,7 @@ ev:SetScript("OnUpdate", function(self, el)
     tick = tick + el
     if tick < 0.5 then return end
     tick = 0
+    if not cur and M.db.bossOnly and AnyoneInCombat() then StartSeg() end
     if cur then
         cur.dur = GetTime() - cur.t0
         DetectBoss()
@@ -914,6 +934,50 @@ end
 function M:BuildWindow()
     local f = P.Window("DUIPlusMeter", "戰鬥紀錄", W, H)
     self.win = f
+    -- 放大縮小：拖右下角、或在標題列滾滑鼠滾輪；右鍵右下角還原 100%（左上角固定不動）
+    f:SetScale(M.db.winScale or 1)
+    local function SetWinScale(ns)
+        ns = math.max(0.5, math.min(1.5, ns))
+        local s0, l, t = f:GetScale(), f:GetLeft(), f:GetTop()
+        if l and t then
+            local x, y = l * s0 / ns, t * s0 / ns
+            f:ClearAllPoints()
+            f:SetPoint("TOPLEFT", UIParent, "BOTTOMLEFT", x, y)
+            if P.db and P.db.windows then P.db.windows["DUIPlusMeter"] = { "TOPLEFT", "BOTTOMLEFT", x, y } end
+        end
+        f:SetScale(ns)
+        M.db.winScale = ns
+    end
+    local grip = CreateFrame("Button", nil, f)
+    grip:SetWidth(16)
+    grip:SetHeight(16)
+    grip:SetPoint("BOTTOMRIGHT", -1, 1)
+    grip:SetFrameLevel(f:GetFrameLevel() + 20)
+    grip:SetNormalTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Up")
+    grip:SetHighlightTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Highlight")
+    grip:SetPushedTexture("Interface\\ChatFrame\\UI-ChatIM-SizeGrabber-Down")
+    grip:RegisterForClicks("RightButtonUp")
+    grip:SetScript("OnClick", function() SetWinScale(1) end)
+    grip:SetScript("OnMouseDown", function(self, button)
+        if button ~= "LeftButton" then return end
+        local s0, cx0 = f:GetScale(), GetCursorPosition() / UIParent:GetEffectiveScale()
+        self:SetScript("OnUpdate", function()
+            local cx = GetCursorPosition() / UIParent:GetEffectiveScale()
+            SetWinScale((W * s0 + cx - cx0) / W)
+        end)
+    end)
+    grip:SetScript("OnMouseUp", function(self) self:SetScript("OnUpdate", nil) end)
+    grip:SetScript("OnHide", function(self) self:SetScript("OnUpdate", nil) end)
+    grip:SetScript("OnEnter", function(self)
+        GameTooltip:SetOwner(self, "ANCHOR_TOPLEFT")
+        GameTooltip:SetText("放大縮小")
+        GameTooltip:AddLine("左鍵拖曳：放大縮小　右鍵：還原 100%", 1, 1, 1)
+        GameTooltip:AddLine("也可以在標題列滾滑鼠滾輪", 0.6, 0.6, 0.6)
+        GameTooltip:Show()
+    end)
+    grip:SetScript("OnLeave", function() GameTooltip:Hide() end)
+    f.bar:EnableMouseWheel(true)
+    f.bar:SetScript("OnMouseWheel", function(_, d) SetWinScale(f:GetScale() + d * 0.05) end)
     local c = f.content
     -- 頂列：段落切換、模式
     local prev = P.Button(c, "<", 24, 22, function()
@@ -950,7 +1014,12 @@ function M:BuildWindow()
     arrow:SetText("v")
     local segMenu = CreateFrame("Frame", "DUIPlusMeterSegMenu", UIParent, "UIDropDownMenuTemplate")
     segBtn:SetScript("OnClick", function(self)
-        local menu = { { text = "選擇戰鬥紀錄", isTitle = true, notCheckable = true } }
+        local menu = { { text = "記錄哪些戰鬥", isTitle = true, notCheckable = true },
+            { text = "全部記錄（首領戰＋小怪戰）", checked = not M.db.bossOnly,
+                func = function() M.db.bossOnly = false end },
+            { text = "只記首領戰", checked = M.db.bossOnly and true or false,
+                func = function() M.db.bossOnly = true end },
+            { text = "選擇戰鬥紀錄", isTitle = true, notCheckable = true } }
         if #segs == 0 then
             menu[#menu + 1] = { text = "（還沒有紀錄）", notCheckable = true, disabled = true }
         end

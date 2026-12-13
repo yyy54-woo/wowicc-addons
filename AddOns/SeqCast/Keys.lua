@@ -1742,6 +1742,36 @@ local function DebuffGroup(name)
     return aliasOf[name]
 end
 
+-- 技能放出去後，目標身上的 debuff 名字跟技能不一樣的：{ 技能, 它造成的 debuff… }
+--   死亡騎士：冰結之觸 → 冰霜熱疫、瘟疫打擊 → 血魄瘟疫
+local SPELL_DEBUFF_IDS = {
+    { 45477, 55095 },
+    { 45462, 55078 },
+}
+local appliedBy   -- [debuff 名字] = { [技能名字] = true }
+local function AppliedBy(debuffName)
+    if not appliedBy then
+        appliedBy = {}
+        for _, ids in ipairs(SPELL_DEBUFF_IDS) do
+            local sp = GetSpellInfo(ids[1])
+            for i = 2, #ids do
+                local d = GetSpellInfo(ids[i])
+                if sp and d then
+                    appliedBy[d] = appliedBy[d] or {}
+                    appliedBy[d][sp] = true
+                end
+            end
+        end
+    end
+    return appliedBy[debuffName]
+end
+-- 這個技能會造成不同名字的 debuff 嗎
+local function AppliesDebuff(spellName)
+    AppliedBy("")
+    for _, src in pairs(appliedBy) do if src[spellName] then return true end end
+    return false
+end
+
 -- 目標身上這個技能的 debuff：剩餘秒數（沒有時間＝0）、層數；自己上的優先，共用的 debuff 別人上的也算
 local function TargetDebuff(name)
     if not name or not UnitExists("target") then return end
@@ -1751,7 +1781,8 @@ local function TargetDebuff(name)
     for i = 1, 40 do
         local n, _, _, count, _, _, exp, caster = UnitDebuff("target", i)
         if not n then break end
-        if n == name or (group and group[n]) then
+        local by = AppliedBy(n)
+        if n == name or (group and group[n]) or (by and by[name]) then
             local left = (exp and exp > 0) and math.max(0, exp - GetTime()) or 0
             local c = (count and count > 0) and count or 1
             if caster == "player" then return left, c end
@@ -1767,6 +1798,8 @@ local function InDebuffSet(set, n)
     if set[n] then return true end
     local g = DebuffGroup(n)
     if g then for a in pairs(g) do if set[a] then return true end end end
+    local by = AppliedBy(n)   -- 集合裡是冰結之觸 → 目標身上的冰霜熱疫也算
+    if by then for a in pairs(by) do if set[a] then return true end end end
     return false
 end
 
@@ -1944,7 +1977,7 @@ local function StatusText(name)
     if not (r and r.missDebuff) and UnitExists("target") and UnitCanAttack("player", "target") and not UnitIsDead("target") then
         local e = StaticEntries(name, 1)[1]
         local sp = e and e.spell and (GetSpellInfo(e.spell) or e.spell)
-        if sp and (DebuffGroup(sp) or IsSharedDebuff(sp)) then
+        if sp and (DebuffGroup(sp) or IsSharedDebuff(sp) or AppliesDebuff(sp)) then
             local left, c = TargetDebuff(sp)
             if left then
                 return format("|cff88ff88目標 %s|r%s", c > 1 and (c .. " 層 ") or "", left > 0 and FmtTime(left) or "")
